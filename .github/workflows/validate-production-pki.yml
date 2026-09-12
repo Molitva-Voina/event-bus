@@ -1,0 +1,33 @@
+name: Validate production RabbitMQ PKI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: [self-hosted, Linux, X64, molitva-production]
+    timeout-minutes: 5
+    steps:
+      - name: Validate certificates without exposing keys
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          pki=/opt/molitva/secrets/rabbitmq/pki
+          required=(ca.crt rabbitmq.crt rabbitmq.key identity.crt identity.key content.crt content.key community.crt community.key prayer.crt prayer.key transcriber.crt transcriber.key notifications.crt notifications.key monitoring.crt monitoring.key)
+          for name in "${required[@]}"; do
+            test -s "$pki/$name"
+            stat -c '%n mode=%a owner=%U:%G size=%s' "$pki/$name"
+          done
+          openssl x509 -in "$pki/ca.crt" -noout -checkend 86400
+          for service in rabbitmq identity content community prayer transcriber notifications monitoring; do
+            openssl pkey -in "$pki/$service.key" -noout -check >/dev/null
+            openssl x509 -in "$pki/$service.crt" -noout -checkend 86400
+            openssl verify -CAfile "$pki/ca.crt" "$pki/$service.crt"
+            key_hash="$(openssl pkey -in "$pki/$service.key" -pubout -outform DER | sha256sum | cut -d' ' -f1)"
+            cert_hash="$(openssl x509 -in "$pki/$service.crt" -pubkey -noout | openssl pkey -pubin -outform DER | sha256sum | cut -d' ' -f1)"
+            [[ "$key_hash" == "$cert_hash" ]] || { echo "$service key does not match certificate" >&2; exit 1; }
+            echo "$service key/certificate pair: valid"
+          done
