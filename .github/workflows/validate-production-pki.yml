@@ -31,3 +31,9 @@ jobs:
             [[ "$key_hash" == "$cert_hash" ]] || { echo "$service key does not match certificate" >&2; exit 1; }
             echo "$service key/certificate pair: valid"
           done
+          docker run --rm --user rabbitmq \
+            --entrypoint /bin/bash \
+            --volume "$pki/rabbitmq.key:/run/secrets/rabbitmq_tls_key:ro" \
+            rabbitmq:4.3.5-management \
+            -ec 'stat -c "container key mode=%a owner=%U:%G" /run/secrets/rabbitmq_tls_key; test -r /run/secrets/rabbitmq_tls_key'
+          echo 'rabbitmq container user can read mounted key'
