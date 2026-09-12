@@ -47,8 +47,18 @@ jobs:
           docker network inspect molitva-admin >/dev/null 2>&1 || docker network create --subnet 172.30.0.0/24 molitva-admin
           compose=(docker compose --env-file "$env_file" --project-directory "$release_dir" -f "$release_dir/docker-compose.production.example.yml")
           "${compose[@]}" config --quiet
+          dump_failure() {
+            status=$?
+            if (( status != 0 )); then
+              "${compose[@]}" ps --all || true
+              "${compose[@]}" logs --no-color --tail 200 rabbitmq || true
+            fi
+            return "$status"
+          }
+          trap dump_failure EXIT
           "${compose[@]}" up -d --wait --wait-timeout 300 rabbitmq
           "${compose[@]}" run --rm rabbitmq-bootstrap
+          trap - EXIT
           "${compose[@]}" ps
           ln -sfn "$release_dir" "$current"
           printf '%s\n' "$GITHUB_SHA" > "$deploy_root/state/$service.sha"
