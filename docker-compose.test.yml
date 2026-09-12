@@ -1,0 +1,30 @@
+services:
+  rabbitmq:
+    # Acceptance clients use only the Docker network and must not collide with a
+    # developer's already running AMQP or Management ports.
+    ports: !reset []
+
+  integration-test:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    profiles: ["test"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_ADMIN_USER: "${RABBITMQ_ADMIN_USER:?set RABBITMQ_ADMIN_USER in .env}"
+      RABBITMQ_ADMIN_PASSWORD: "${RABBITMQ_ADMIN_PASSWORD:?set RABBITMQ_ADMIN_PASSWORD in .env}"
+      RABBITMQ_IDENTITY_PASSWORD: "${RABBITMQ_IDENTITY_PASSWORD:?set RABBITMQ_IDENTITY_PASSWORD in .env}"
+      RABBITMQ_COMMUNITY_PASSWORD: "${RABBITMQ_COMMUNITY_PASSWORD:?set RABBITMQ_COMMUNITY_PASSWORD in .env}"
+      RABBITMQ_TRANSCRIBER_PASSWORD: "${RABBITMQ_TRANSCRIBER_PASSWORD:?set RABBITMQ_TRANSCRIBER_PASSWORD in .env}"
+      RABBITMQ_MONITORING_PASSWORD: "${RABBITMQ_MONITORING_PASSWORD:?set RABBITMQ_MONITORING_PASSWORD in .env}"
+      TEST_STATE_FILE: /state/scenario.json
+      TEST_ISOLATED: "true"
+    volumes:
+      - ./tests/.state:/state
+    networks:
+      - molitva
+    security_opt:
+      - no-new-privileges:true

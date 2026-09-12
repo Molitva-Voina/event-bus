@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["catalogVersion", "routingKeyRule", "compatibility", "transport", "prohibitedPayloadData", "events"],
+  "properties": {
+    "catalogVersion": { "type": "integer", "minimum": 1 },
+    "routingKeyRule": { "type": "string" },
+    "compatibility": { "type": "object" },
+    "transport": { "type": "object" },
+    "prohibitedPayloadData": { "type": "array", "items": { "type": "string" } },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["routingKey", "eventType", "version", "owner", "consumers", "schema"],
+        "properties": {
+          "routingKey": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+\\.v[1-9][0-9]*$" },
+          "eventType": { "type": "string" },
+          "version": { "type": "integer", "minimum": 1 },
+          "owner": { "enum": ["identity", "content", "community", "prayer", "transcriber"] },
+          "consumers": { "type": "array", "uniqueItems": true, "items": { "enum": ["notifications", "community", "prayer", "transcriber"] } },
+          "schema": { "type": "string" }
+        }
+      }
+    }
+  }
+}

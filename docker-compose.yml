@@ -1,0 +1,83 @@
+name: molitva-event-bus
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-5}"
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.3.5-management
+    hostname: rabbitmq
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 2m
+    environment:
+      RABBITMQ_ERLANG_COOKIE: "${RABBITMQ_ERLANG_COOKIE:?set RABBITMQ_ERLANG_COOKIE in .env}"
+    ports:
+      - "${RABBITMQ_AMQP_BIND_ADDRESS:-127.0.0.1}:5672:5672"
+      - "${RABBITMQ_MANAGEMENT_BIND_ADDRESS:-127.0.0.1}:15672:15672"
+    expose:
+      - "15692"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    networks:
+      - molitva
+    mem_limit: "${RABBITMQ_MEMORY_LIMIT:-1g}"
+    cpus: "${RABBITMQ_CPU_LIMIT:-1.0}"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      logging.molitva.enabled: "true"
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping && rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  rabbitmq-bootstrap:
+    image: rabbitmq:4.3.5-management
+    restart: "no"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/opt/molitva/bootstrap-users.sh"]
+    environment:
+      RABBITMQ_TARGET_NODE: rabbit@rabbitmq
+      RABBITMQ_ERLANG_COOKIE: "${RABBITMQ_ERLANG_COOKIE:?set RABBITMQ_ERLANG_COOKIE in .env}"
+      RABBITMQ_ADMIN_USER: "${RABBITMQ_ADMIN_USER:?set RABBITMQ_ADMIN_USER in .env}"
+      RABBITMQ_ADMIN_PASSWORD: "${RABBITMQ_ADMIN_PASSWORD:?set RABBITMQ_ADMIN_PASSWORD in .env}"
+      RABBITMQ_IDENTITY_PASSWORD: "${RABBITMQ_IDENTITY_PASSWORD:?set RABBITMQ_IDENTITY_PASSWORD in .env}"
+      RABBITMQ_CONTENT_PASSWORD: "${RABBITMQ_CONTENT_PASSWORD:?set RABBITMQ_CONTENT_PASSWORD in .env}"
+      RABBITMQ_COMMUNITY_PASSWORD: "${RABBITMQ_COMMUNITY_PASSWORD:?set RABBITMQ_COMMUNITY_PASSWORD in .env}"
+      RABBITMQ_PRAYER_PASSWORD: "${RABBITMQ_PRAYER_PASSWORD:?set RABBITMQ_PRAYER_PASSWORD in .env}"
+      RABBITMQ_TRANSCRIBER_PASSWORD: "${RABBITMQ_TRANSCRIBER_PASSWORD:?set RABBITMQ_TRANSCRIBER_PASSWORD in .env}"
+      RABBITMQ_NOTIFICATIONS_PASSWORD: "${RABBITMQ_NOTIFICATIONS_PASSWORD:?set RABBITMQ_NOTIFICATIONS_PASSWORD in .env}"
+      RABBITMQ_MONITORING_PASSWORD: "${RABBITMQ_MONITORING_PASSWORD:?set RABBITMQ_MONITORING_PASSWORD in .env}"
+    volumes:
+      - ./scripts/bootstrap-users.sh:/opt/molitva/bootstrap-users.sh:ro
+    networks:
+      - molitva
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      logging.molitva.enabled: "true"
+    logging: *default-logging
+
+networks:
+  molitva:
+    external: true
+    name: "${MOLITVA_NETWORK_NAME:-molitva-backend}"
+
+volumes:
+  rabbitmq_data:

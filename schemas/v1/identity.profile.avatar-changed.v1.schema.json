@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.molitva.local/events/v1/identity.profile.avatar-changed.v1.schema.json",
+  "allOf": [
+    { "$ref": "../common/envelope.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "identity.profile.avatar-changed" },
+        "eventVersion": { "const": 1 },
+        "producer": { "const": "identity" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["userId", "hasAvatar"],
+      "properties": {
+        "userId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "hasAvatar": { "type": "boolean" }
+      }
+    }
+  }
+}

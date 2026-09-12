@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.molitva.local/events/v1/content.item.unpublished.v1.schema.json",
+  "allOf": [
+    { "$ref": "../common/envelope.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "content.item.unpublished" },
+        "eventVersion": { "const": 1 },
+        "producer": { "const": "content" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemId", "itemType", "status"],
+      "properties": {
+        "itemId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "itemType": { "type": "string", "enum": ["prayer_category", "prayer_text", "library_book", "page", "legal_document"] },
+        "status": { "const": "ARCHIVED" }
+      }
+    }
+  }
+}

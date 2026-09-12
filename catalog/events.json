@@ -1,0 +1,211 @@
+{
+  "$schema": "./events-catalog.schema.json",
+  "catalogVersion": 1,
+  "routingKeyRule": "<domain>.<aggregate>.<fact>.v<major-version>",
+  "compatibility": {
+    "withinVersion": "Only backward-compatible additions of optional fields are allowed.",
+    "breakingChange": "Publish a new routing key and eventVersion; run both versions during a bounded migration.",
+    "removal": "A version can be removed only after every listed consumer confirms migration."
+  },
+  "transport": {
+    "exchange": "molitva.events",
+    "contentType": "application/json",
+    "deliveryMode": 2,
+    "maxBodyBytes": 1048576,
+    "guarantee": "at-least-once"
+  },
+  "prohibitedPayloadData": [
+    "access or refresh tokens",
+    "password reset or email verification tokens",
+    "credentials, passwords, private keys or service JWTs",
+    "presigned URLs",
+    "private messages or full private publication text",
+    "SMTP credentials"
+  ],
+  "events": [
+    {
+      "routingKey": "identity.account.created.v1",
+      "eventType": "identity.account.created",
+      "version": 1,
+      "owner": "identity",
+      "consumers": ["prayer"],
+      "schema": "../schemas/v1/identity.account.created.v1.schema.json"
+    },
+    {
+      "routingKey": "identity.account.email-verified.v1",
+      "eventType": "identity.account.email-verified",
+      "version": 1,
+      "owner": "identity",
+      "consumers": ["prayer"],
+      "schema": "../schemas/v1/identity.account.email-verified.v1.schema.json"
+    },
+    {
+      "routingKey": "identity.account.blocked.v1",
+      "eventType": "identity.account.blocked",
+      "version": 1,
+      "owner": "identity",
+      "consumers": ["community", "prayer"],
+      "schema": "../schemas/v1/identity.account.blocked.v1.schema.json"
+    },
+    {
+      "routingKey": "identity.account.deleted.v1",
+      "eventType": "identity.account.deleted",
+      "version": 1,
+      "owner": "identity",
+      "consumers": ["community", "prayer"],
+      "schema": "../schemas/v1/identity.account.deleted.v1.schema.json"
+    },
+    {
+      "routingKey": "identity.account.unblocked.v1",
+      "eventType": "identity.account.unblocked",
+      "version": 1,
+      "owner": "identity",
+      "consumers": ["community"],
+      "schema": "../schemas/v1/identity.account.unblocked.v1.schema.json"
+    },
+    {
+      "routingKey": "identity.profile.avatar-changed.v1",
+      "eventType": "identity.profile.avatar-changed",
+      "version": 1,
+      "owner": "identity",
+      "consumers": [],
+      "schema": "../schemas/v1/identity.profile.avatar-changed.v1.schema.json"
+    },
+    {
+      "routingKey": "content.item.published.v1",
+      "eventType": "content.item.published",
+      "version": 1,
+      "owner": "content",
+      "consumers": [],
+      "schema": "../schemas/v1/content.item.published.v1.schema.json"
+    },
+    {
+      "routingKey": "content.item.updated.v1",
+      "eventType": "content.item.updated",
+      "version": 1,
+      "owner": "content",
+      "consumers": [],
+      "schema": "../schemas/v1/content.item.updated.v1.schema.json"
+    },
+    {
+      "routingKey": "content.item.unpublished.v1",
+      "eventType": "content.item.unpublished",
+      "version": 1,
+      "owner": "content",
+      "consumers": [],
+      "schema": "../schemas/v1/content.item.unpublished.v1.schema.json"
+    },
+    {
+      "routingKey": "content.item.deleted.v1",
+      "eventType": "content.item.deleted",
+      "version": 1,
+      "owner": "content",
+      "consumers": [],
+      "schema": "../schemas/v1/content.item.deleted.v1.schema.json"
+    },
+    {
+      "routingKey": "community.group.created.v1",
+      "eventType": "community.group.created",
+      "version": 1,
+      "owner": "community",
+      "consumers": [],
+      "schema": "../schemas/v1/community.group.created.v1.schema.json"
+    },
+    {
+      "routingKey": "community.group.updated.v1",
+      "eventType": "community.group.updated",
+      "version": 1,
+      "owner": "community",
+      "consumers": [],
+      "schema": "../schemas/v1/community.group.updated.v1.schema.json"
+    },
+    {
+      "routingKey": "community.group.deleted.v1",
+      "eventType": "community.group.deleted",
+      "version": 1,
+      "owner": "community",
+      "consumers": [],
+      "schema": "../schemas/v1/community.group.deleted.v1.schema.json"
+    },
+    {
+      "routingKey": "community.post.published.v1",
+      "eventType": "community.post.published",
+      "version": 1,
+      "owner": "community",
+      "consumers": [],
+      "schema": "../schemas/v1/community.post.published.v1.schema.json"
+    },
+    {
+      "routingKey": "community.post.deleted.v1",
+      "eventType": "community.post.deleted",
+      "version": 1,
+      "owner": "community",
+      "consumers": [],
+      "schema": "../schemas/v1/community.post.deleted.v1.schema.json"
+    },
+    {
+      "routingKey": "prayer.session.scheduled.v1",
+      "eventType": "prayer.session.scheduled",
+      "version": 1,
+      "owner": "prayer",
+      "consumers": [],
+      "schema": "../schemas/v1/prayer.session.scheduled.v1.schema.json"
+    },
+    {
+      "routingKey": "prayer.session.updated.v1",
+      "eventType": "prayer.session.updated",
+      "version": 1,
+      "owner": "prayer",
+      "consumers": [],
+      "schema": "../schemas/v1/prayer.session.updated.v1.schema.json"
+    },
+    {
+      "routingKey": "prayer.session.started.v1",
+      "eventType": "prayer.session.started",
+      "version": 1,
+      "owner": "prayer",
+      "consumers": [],
+      "schema": "../schemas/v1/prayer.session.started.v1.schema.json"
+    },
+    {
+      "routingKey": "prayer.session.cancelled.v1",
+      "eventType": "prayer.session.cancelled",
+      "version": 1,
+      "owner": "prayer",
+      "consumers": [],
+      "schema": "../schemas/v1/prayer.session.cancelled.v1.schema.json"
+    },
+    {
+      "routingKey": "prayer.session.ended.v1",
+      "eventType": "prayer.session.ended",
+      "version": 1,
+      "owner": "prayer",
+      "consumers": [],
+      "schema": "../schemas/v1/prayer.session.ended.v1.schema.json"
+    },
+    {
+      "routingKey": "prayer.transcription.requested.v1",
+      "eventType": "prayer.transcription.requested",
+      "version": 1,
+      "owner": "prayer",
+      "consumers": ["transcriber"],
+      "schema": "../schemas/v1/prayer.transcription.requested.v1.schema.json"
+    },
+    {
+      "routingKey": "transcriber.transcription.succeeded.v1",
+      "eventType": "transcriber.transcription.succeeded",
+      "version": 1,
+      "owner": "transcriber",
+      "consumers": ["prayer"],
+      "schema": "../schemas/v1/transcriber.transcription.succeeded.v1.schema.json"
+    },
+    {
+      "routingKey": "transcriber.transcription.failed.v1",
+      "eventType": "transcriber.transcription.failed",
+      "version": 1,
+      "owner": "transcriber",
+      "consumers": ["prayer"],
+      "schema": "../schemas/v1/transcriber.transcription.failed.v1.schema.json"
+    }
+  ]
+}

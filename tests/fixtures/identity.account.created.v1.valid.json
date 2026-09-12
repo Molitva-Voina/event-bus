@@ -1,0 +1,14 @@
+{
+  "eventId": "64e5b643-6c42-43d6-a862-ea041b5f36ab",
+  "eventType": "identity.account.created",
+  "eventVersion": 1,
+  "occurredAt": "2026-09-07T12:00:00.000Z",
+  "producer": "identity",
+  "correlationId": "a1d2b3c4-trace",
+  "causationId": null,
+  "payload": {
+    "userId": "42",
+    "status": "PENDING",
+    "accountKind": "LAYPERSON"
+  }
+}

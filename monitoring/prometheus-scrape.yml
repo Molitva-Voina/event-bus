@@ -1,0 +1,22 @@
+# Merge these jobs into monitoring/prometheus/prometheus.yml.
+scrape_configs:
+  - job_name: rabbitmq
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+
+  - job_name: rabbitmq-detailed
+    scrape_interval: 30s
+    metrics_path: /metrics/detailed
+    params:
+      vhost: ["/molitva"]
+      family:
+        - queue_coarse_metrics
+        - queue_consumer_count
+        - queue_metrics
+        - queue_delivery_metrics
+        - queue_exchange_metrics
+        - channel_exchange_metrics
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+

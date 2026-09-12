@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.molitva.local/events/v1/transcriber.transcription.succeeded.v1.schema.json",
+  "allOf": [
+    { "$ref": "../common/envelope.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "transcriber.transcription.succeeded" },
+        "eventVersion": { "const": 1 },
+        "producer": { "const": "transcriber" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jobId", "sessionId", "transcriptionText"],
+      "properties": {
+        "jobId": { "type": "string", "format": "uuid" },
+        "sessionId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "transcriptionText": { "type": "string", "minLength": 1, "maxLength": 500000 }
+      }
+    }
+  }
+}

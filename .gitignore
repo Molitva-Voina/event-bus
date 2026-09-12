@@ -1,0 +1,7 @@
+.env
+secrets/*
+!secrets/README.md
+tests/.state/
+__pycache__/
+*.pyc
+.codebase-memory/

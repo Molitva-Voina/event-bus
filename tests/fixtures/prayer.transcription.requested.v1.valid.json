@@ -1,0 +1,14 @@
+{
+  "eventId": "2b1d2d7c-8a5d-4b62-b880-8df2b7390261",
+  "eventType": "prayer.transcription.requested",
+  "eventVersion": 1,
+  "occurredAt": "2026-09-10T10:00:00.000Z",
+  "producer": "prayer",
+  "correlationId": "transcription-job-1",
+  "causationId": null,
+  "payload": {
+    "jobId": "973d859b-6a56-4fca-b9ee-d0fc340599f8",
+    "sessionId": "314",
+    "recordingPath": "/getRecord/hash-314"
+  }
+}

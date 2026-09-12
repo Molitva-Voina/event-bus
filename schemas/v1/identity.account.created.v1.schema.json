@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.molitva.local/events/v1/identity.account.created.v1.schema.json",
+  "allOf": [
+    { "$ref": "../common/envelope.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "identity.account.created" },
+        "eventVersion": { "const": 1 },
+        "producer": { "const": "identity" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["userId", "status", "accountKind"],
+      "properties": {
+        "userId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "BLOCKED", "DELETED"] },
+        "accountKind": { "type": "string", "enum": ["LAYPERSON", "CLERGY", "CHURCH"] }
+      }
+    }
+  }
+}

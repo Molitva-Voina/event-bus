@@ -1,0 +1,93 @@
+# Copy or include this rule group from the Monitoring Prometheus configuration.
+groups:
+  - name: rabbitmq
+    rules:
+      - alert: RabbitMQUnavailable
+        expr: up{job="rabbitmq"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: RabbitMQ is unavailable
+          description: Prometheus has not scraped the RabbitMQ node for two minutes.
+          runbook: event-bus/docs/RUNBOOK.md#broker-unavailable
+
+      - alert: RabbitMQWorkingQueueHasNoConsumer
+        expr: rabbitmq_detailed_queue_consumers{vhost="/molitva",queue=~"community\\.identity-events|prayer\\.identity-events|transcriber\\.jobs"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RabbitMQ queue {{ $labels.queue }} has no consumer"
+          description: The working queue has had no consumer for five minutes and will continue accumulating messages.
+          runbook: event-bus/docs/RUNBOOK.md#working-queue-without-a-consumer
+
+      - alert: RabbitMQDLQGrowing
+        expr: increase(rabbitmq_detailed_queue_exchange_messages_published_total{vhost="/molitva",queue=~".*\\.dlq"}[10m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RabbitMQ DLQ {{ $labels.queue }} is growing"
+          description: At least one message entered a final DLQ during the last ten minutes.
+          runbook: event-bus/docs/RUNBOOK.md#dlq-inspection-and-replay
+
+      - alert: RabbitMQOldestRetryOrDLQMessage
+        expr: time() - rabbitmq_detailed_queue_head_message_timestamp{vhost="/molitva",queue=~".*\\.(retry\\.30s|dlq)"} > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Old message in RabbitMQ queue {{ $labels.queue }}"
+          description: The head message has been older than five minutes for five minutes.
+          runbook: event-bus/docs/RUNBOOK.md#oldest-message-age
+
+      - alert: RabbitMQResourceAlarm
+        expr: rabbitmq_alarms_memory_used_watermark > 0 or rabbitmq_alarms_free_disk_space_watermark > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: RabbitMQ memory or disk alarm is active
+          description: The broker is applying flow control because a configured resource watermark was crossed.
+          runbook: event-bus/docs/RUNBOOK.md#disk-or-memory-alarm
+
+      - alert: RabbitMQLowFileDescriptors
+        expr: rabbitmq_process_open_fds / rabbitmq_process_max_fds > 0.8
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: RabbitMQ is using more than 80% of file descriptors
+          description: File descriptor pressure can prevent new connections and queue files from opening.
+          runbook: event-bus/docs/RUNBOOK.md#file-descriptor-pressure
+
+      - alert: RabbitMQConnectionBlocked
+        expr: sum(rabbitmq_connection_blocked) > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: RabbitMQ connection has been blocked for five minutes
+          description: One or more publishers remain blocked by broker flow control.
+          runbook: event-bus/docs/RUNBOOK.md#blocked-connection
+
+      - alert: RabbitMQPublisherConfirmBacklog
+        expr: sum(rabbitmq_channel_messages_unconfirmed) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: RabbitMQ publisher confirms are not completing
+          description: Messages have remained unconfirmed for five minutes.
+          runbook: event-bus/docs/RUNBOOK.md#publisher-confirm-failure
+
+      - alert: RabbitMQRedeliveriesHigh
+        expr: sum(rate(rabbitmq_detailed_queue_messages_redelivered_total{vhost="/molitva"}[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: RabbitMQ redelivery rate is elevated
+          description: More than one message per second has been redelivered for ten minutes.
+          runbook: event-bus/docs/RUNBOOK.md#repeated-redeliveries

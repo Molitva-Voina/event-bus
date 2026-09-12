@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.molitva.local/events/v1/community.group.updated.v1.schema.json",
+  "allOf": [
+    { "$ref": "../common/envelope.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "community.group.updated" },
+        "eventVersion": { "const": 1 },
+        "producer": { "const": "community" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupId"],
+      "properties": {
+        "groupId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ARCHIVED", "SUSPENDED"] }
+      }
+    }
+  }
+}

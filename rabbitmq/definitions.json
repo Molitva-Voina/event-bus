@@ -1,0 +1,203 @@
+{
+  "rabbit_version": "4.3.5",
+  "rabbitmq_version": "4.3.5",
+  "product_name": "RabbitMQ",
+  "product_version": "4.3.5",
+  "vhosts": [
+    {
+      "name": "/molitva"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "molitva.events",
+      "vhost": "/molitva",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "molitva.retry",
+      "vhost": "/molitva",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "molitva.dlx",
+      "vhost": "/molitva",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "community.identity-events",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "community.identity-events.retry.30s",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "community.identity-events.dlq",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "prayer.identity-events",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "prayer.identity-events.retry.30s",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "prayer.identity-events.dlq",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "transcriber.jobs",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "transcriber.jobs.retry.30s",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "transcriber.jobs.dlq",
+      "vhost": "/molitva",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    }
+  ],
+  "bindings": [
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "community.identity-events", "destination_type": "queue", "routing_key": "identity.account.blocked.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "community.identity-events", "destination_type": "queue", "routing_key": "identity.account.deleted.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "community.identity-events", "destination_type": "queue", "routing_key": "identity.account.unblocked.v1", "arguments": {} },
+    { "source": "molitva.retry", "vhost": "/molitva", "destination": "community.identity-events.retry.30s", "destination_type": "queue", "routing_key": "identity.#", "arguments": {} },
+
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "prayer.identity-events", "destination_type": "queue", "routing_key": "identity.account.created.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "prayer.identity-events", "destination_type": "queue", "routing_key": "identity.account.email-verified.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "prayer.identity-events", "destination_type": "queue", "routing_key": "identity.account.blocked.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "prayer.identity-events", "destination_type": "queue", "routing_key": "identity.account.deleted.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "prayer.identity-events", "destination_type": "queue", "routing_key": "transcriber.transcription.succeeded.v1", "arguments": {} },
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "prayer.identity-events", "destination_type": "queue", "routing_key": "transcriber.transcription.failed.v1", "arguments": {} },
+    { "source": "molitva.retry", "vhost": "/molitva", "destination": "prayer.identity-events.retry.30s", "destination_type": "queue", "routing_key": "identity.#", "arguments": {} },
+    { "source": "molitva.retry", "vhost": "/molitva", "destination": "prayer.identity-events.retry.30s", "destination_type": "queue", "routing_key": "transcriber.transcription.*.v1", "arguments": {} },
+
+    { "source": "molitva.events", "vhost": "/molitva", "destination": "transcriber.jobs", "destination_type": "queue", "routing_key": "prayer.transcription.requested.v1", "arguments": {} },
+    { "source": "molitva.retry", "vhost": "/molitva", "destination": "transcriber.jobs.retry.30s", "destination_type": "queue", "routing_key": "prayer.transcription.requested.v1", "arguments": {} },
+
+    { "source": "molitva.dlx", "vhost": "/molitva", "destination": "community.identity-events.dlq", "destination_type": "queue", "routing_key": "community.identity-events.dlq", "arguments": {} },
+    { "source": "molitva.dlx", "vhost": "/molitva", "destination": "prayer.identity-events.dlq", "destination_type": "queue", "routing_key": "prayer.identity-events.dlq", "arguments": {} },
+    { "source": "molitva.dlx", "vhost": "/molitva", "destination": "transcriber.jobs.dlq", "destination_type": "queue", "routing_key": "transcriber.jobs.dlq", "arguments": {} }
+  ],
+  "policies": [
+    {
+      "vhost": "/molitva",
+      "name": "community-main-safety",
+      "pattern": "^community\\.identity-events$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "molitva.dlx",
+        "dead-letter-routing-key": "community.identity-events.dlq",
+        "dead-letter-strategy": "at-least-once",
+        "delivery-limit": 5,
+        "max-length-bytes": 104857600,
+        "overflow": "reject-publish"
+      },
+      "priority": 100
+    },
+    {
+      "vhost": "/molitva",
+      "name": "prayer-main-safety",
+      "pattern": "^prayer\\.identity-events$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "molitva.dlx",
+        "dead-letter-routing-key": "prayer.identity-events.dlq",
+        "dead-letter-strategy": "at-least-once",
+        "delivery-limit": 5,
+        "max-length-bytes": 104857600,
+        "overflow": "reject-publish"
+      },
+      "priority": 100
+    },
+    {
+      "vhost": "/molitva",
+      "name": "transcriber-main-safety",
+      "pattern": "^transcriber\\.jobs$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "molitva.dlx",
+        "dead-letter-routing-key": "transcriber.jobs.dlq",
+        "dead-letter-strategy": "at-least-once",
+        "delivery-limit": 5,
+        "max-length-bytes": 104857600,
+        "overflow": "reject-publish"
+      },
+      "priority": 100
+    },
+    {
+      "vhost": "/molitva",
+      "name": "retry-30s",
+      "pattern": "\\.retry\\.30s$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "molitva.events",
+        "dead-letter-strategy": "at-least-once",
+        "delivery-limit": 5,
+        "message-ttl": 30000,
+        "max-length-bytes": 104857600,
+        "overflow": "reject-publish"
+      },
+      "priority": 90
+    },
+    {
+      "vhost": "/molitva",
+      "name": "dlq-capacity",
+      "pattern": "\\.dlq$",
+      "apply-to": "queues",
+      "definition": {
+        "delivery-limit": 20,
+        "max-length-bytes": 536870912,
+        "overflow": "reject-publish"
+      },
+      "priority": 80
+    }
+  ],
+  "parameters": [],
+  "global_parameters": []
+}

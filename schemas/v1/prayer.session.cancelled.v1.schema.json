@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.molitva.local/events/v1/prayer.session.cancelled.v1.schema.json",
+  "allOf": [
+    { "$ref": "../common/envelope.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "prayer.session.cancelled" },
+        "eventVersion": { "const": 1 },
+        "producer": { "const": "prayer" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    }
+  ],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sessionId", "cancelledAt", "reasonCode"],
+      "properties": {
+        "sessionId": { "type": "string", "format": "uuid" },
+        "cancelledAt": { "type": "string", "format": "date-time" },
+        "reasonCode": { "type": "string", "enum": ["host", "moderation", "schedule-change", "technical", "other"] }
+      }
+    }
+  }
+}
+
