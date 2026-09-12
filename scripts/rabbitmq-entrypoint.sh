@@ -19,4 +19,10 @@ read_and_export() {
 read_and_export RABBITMQ_ERLANG_COOKIE MOLITVA_RABBITMQ_ERLANG_COOKIE_FILE
 unset MOLITVA_RABBITMQ_ERLANG_COOKIE_FILE
 
+tls_dir=/run/molitva-rabbitmq-tls
+install -d -o rabbitmq -g rabbitmq -m 0700 "$tls_dir"
+install -o rabbitmq -g rabbitmq -m 0644 /run/secrets/rabbitmq_tls_ca "$tls_dir/ca.crt"
+install -o rabbitmq -g rabbitmq -m 0644 /run/secrets/rabbitmq_tls_cert "$tls_dir/rabbitmq.crt"
+install -o rabbitmq -g rabbitmq -m 0600 /run/secrets/rabbitmq_tls_key "$tls_dir/rabbitmq.key"
+
 exec /usr/local/bin/docker-entrypoint.sh rabbitmq-server

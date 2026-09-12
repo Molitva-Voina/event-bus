@@ -9,6 +9,7 @@ x-logging: &default-logging
 services:
   rabbitmq:
     image: rabbitmq:4.3.5-management
+    user: "0:0"
     hostname: rabbitmq
     entrypoint: ["/bin/bash", "/opt/molitva/rabbitmq-entrypoint.sh"]
     restart: unless-stopped
