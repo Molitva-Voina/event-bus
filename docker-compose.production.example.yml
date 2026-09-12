@@ -55,7 +55,7 @@ services:
       logging.molitva.enabled: "true"
     logging: *default-logging
     healthcheck:
-      test: ["CMD-SHELL", "gosu rabbitmq rabbitmq-diagnostics -q ping && gosu rabbitmq rabbitmq-diagnostics -q check_running && gosu rabbitmq rabbitmq-diagnostics -q check_local_alarms"]
+      test: ["CMD-SHELL", "export RABBITMQ_ERLANG_COOKIE=\"$$(cat /run/secrets/rabbitmq_erlang_cookie)\" && gosu rabbitmq rabbitmq-diagnostics -q ping && gosu rabbitmq rabbitmq-diagnostics -q check_running && gosu rabbitmq rabbitmq-diagnostics -q check_local_alarms"]
       interval: 10s
       timeout: 10s
       retries: 12
